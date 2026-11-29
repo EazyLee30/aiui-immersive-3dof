@@ -19,6 +19,6 @@ for(const file of files){
     if(!fs.existsSync(path.resolve(path.dirname(file),decodeURIComponent(link))))failures.push(name+': broken local link '+link);
   }
 }
-for(const required of ['README.md','README.zh-CN.md','README.zh-TW.md','agents/openai.yaml','docs/assets/banner.png','assets/starter/assets/fonts/FusionPixel-OFL.txt'])if(!fs.existsSync(path.join(root,required)))failures.push('Missing '+required);
+for(const required of ['README.md','README.zh-CN.md','README.zh-TW.md','agents/openai.yaml','docs/assets/banner.png','assets/starter/.aixignore','assets/starter/assets/fonts/FusionPixel-OFL.txt','scripts/optimize_assets.py','scripts/subset_font.py'])if(!fs.existsSync(path.join(root,required)))failures.push('Missing '+required);
 console.log(JSON.stringify({passed:failures.length===0,files:files.length,failures},null,2));
 if(failures.length)process.exitCode=1;

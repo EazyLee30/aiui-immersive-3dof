@@ -80,7 +80,7 @@ python3 "$SKILL_DIR/scripts/init_project.py" ./my-spatial-scene \
 
 ### 保留完整体验，约束资源增长
 
-新增[原生性能手册](references/native-performance.md)，沉淀 USB 真机验证过的有限图片池、共享几何、固定内存 Worker 合成、实际 PCM 预充和生命周期清理。明确区分图片估算与原生内存、应用计数与音频出口欠载，以及缓冲连续性与操作延迟。[性能记录模板](assets/templates/performance-evidence.json)保留测量口径与未知项。数值是调参案例；起始工程不附带原项目音乐引擎。
+新增[原生性能手册](references/native-performance.md)，沉淀 USB 真机验证过的有限图片池、共享几何、固定内存 Worker 合成、实际 PCM 预充和生命周期清理，并收录不降分辨率的 `<= 2 MiB` `.aix` 原生格式压缩流程（渐进式 JPEG 背景、零 Alpha 误差 PNG-8/`tRNS` 透明层、`pyftsubset` `.otf` 字体子集化与 `.aixignore` 打包规范）。明确区分图片估算与原生内存、应用计数与音频出口欠载，以及缓冲连续性与操作延迟。[性能记录模板](assets/templates/performance-evidence.json)保留测量口径与未知项。数值是调参案例；起始工程不附带原项目音乐引擎。
 
 ### 可以直接复用的工具
 
@@ -90,13 +90,15 @@ python3 "$SKILL_DIR/scripts/init_project.py" ./my-spatial-scene \
 | [assets/starter](assets/starter) | 原生 `.ink` 示例、空间数学与输入状态机 |
 | [init_project.py](scripts/init_project.py) | 创建新项目，不覆盖已有工作 |
 | [asset_manifest.py](scripts/asset_manifest.py) | 生成文件大小与 SHA-256 清单，排除缓存 |
+| [optimize_assets.py](scripts/optimize_assets.py) | 将不透明背景压缩为渐进式 JPEG，将透明立绘与图标压缩为精确 Alpha PNG-8 或无损 PNG |
+| [subset_font.py](scripts/subset_font.py) | 按源码字符集子集化 `.otf` 像素字体，并校验零漏字 |
 | [inspect_media.mjs](scripts/inspect_media.mjs) | 检查无音轨、全静音、音画时长差与解码峰值 |
 | [assets/templates](assets/templates) | 烘焙参数、验收证据与发布记录模板 |
 | [tests](tests) | 几何、菜单、手势和辅助脚本的行为验证 |
 
 ### 验证以后，再写结论
 
-仓库检查只需要 Node.js 20+ 和 Python 3；检查视频另需 FFmpeg/ffprobe。Blender、ADB、官方 AIX CLI 仅在对应流程使用，不会被脚本静默安装。
+仓库检查只需要 Node.js 20+ 和 Python 3；检查视频另需 FFmpeg/ffprobe；可选的 Pillow（及 `pyoxipng`/`cjpeg`）与 `fonttools` 仅用于素材压缩与字体子集化脚本。Blender、ADB、官方 AIX CLI 仅在对应流程使用，不会被脚本静默安装。
 
 ```sh
 npm test

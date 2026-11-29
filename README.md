@@ -80,7 +80,7 @@ Add `--font-locale zh-TW` for Taiwan Traditional-Chinese glyph forms; the defaul
 
 ### Keep the full experience, bound the work
 
-The [native performance guide](references/native-performance.md) adds a USB-tested workflow for finite image pools, shared geometry, fixed-memory worker synthesis, actual PCM prefill and lifecycle cleanup. It separates native memory from image estimates, sink continuity from app counters, and buffering from instant response. The [performance record](assets/templates/performance-evidence.json) keeps measurement scope and unknowns explicit. Reference numbers are tuning examples; the starter does not bundle the source application's music engine.
+The [native performance guide](references/native-performance.md) adds a USB-tested workflow for finite image pools, shared geometry, fixed-memory worker synthesis, actual PCM prefill and lifecycle cleanup. It also covers meeting the `<= 2 MiB` `.aix` package budget without resizing via 100% native formats (progressive JPEG backdrops, exact-alpha PNG-8/`tRNS` sprites, `pyftsubset` `.otf` font subsetting and scoped `.aixignore` hygiene). It separates native memory from image estimates, sink continuity from app counters, and buffering from instant response. The [performance record](assets/templates/performance-evidence.json) keeps measurement scope and unknowns explicit. Reference numbers are tuning examples; the starter does not bundle the source application's music engine.
 
 ### Tools worth keeping
 
@@ -90,13 +90,15 @@ The [native performance guide](references/native-performance.md) adds a USB-test
 | [assets/starter](assets/starter) | Native `.ink` reference, spatial math and input state machine |
 | [init_project.py](scripts/init_project.py) | Create a new project without overwriting work |
 | [asset_manifest.py](scripts/asset_manifest.py) | Deterministic file-size/SHA-256 inventory with cache exclusions |
+| [optimize_assets.py](scripts/optimize_assets.py) | Compress opaque backdrops to progressive JPEG and transparent sprites/icons to exact-alpha PNG-8 or lossless PNG |
+| [subset_font.py](scripts/subset_font.py) | Subset `.otf` pixel fonts from project source strings while verifying zero dropped glyphs |
 | [inspect_media.mjs](scripts/inspect_media.mjs) | Detect missing/silent audio, duration mismatch and decoded peak clipping |
 | [assets/templates](assets/templates) | Bake metadata, evidence and release-state records |
 | [tests](tests) | Behavioral checks for geometry, menus, gestures and portable helpers |
 
 ### Verify before you claim
 
-Node.js 20+ and Python 3 are sufficient for the repository checks. FFmpeg/ffprobe are needed for media inspection. Blender, ADB and the official AIX CLI are used only by their relevant workflows; they are not silently installed.
+Node.js 20+ and Python 3 are sufficient for the repository checks. FFmpeg/ffprobe are needed for media inspection; optional Pillow (`pyoxipng`/`cjpeg`) and `fonttools` are used by the asset compression and font subsetting scripts. Blender, ADB and the official AIX CLI are used only by their relevant workflows; they are not silently installed.
 
 ```sh
 npm test

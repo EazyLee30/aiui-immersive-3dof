@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.bak
+*.backup*
+*.tmp
+*.log
+node_modules/
+.git/

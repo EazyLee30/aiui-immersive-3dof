@@ -2,7 +2,7 @@
 
 Use this route when repeated scene changes grow memory, tempo edits stall the page, or sound breaks during rendering. It records a tested Canvas/PCM approach on a Glasses 2 host with Ink 0.21.0 in November 2026. The architecture is conditional on measured target behavior; the numbers below are an example, not a firmware contract or mandatory music engine.
 
-Contents: establish evidence → bounded rendering → continuous audio → lifecycle → USB acceptance → measured case.
+Contents: establish evidence → package budget → bounded rendering → continuous audio → lifecycle → USB acceptance → measured case.
 
 ## Establish a comparable baseline
 
@@ -23,6 +23,19 @@ Measure these independently, with units, timestamps and scope:
 | Checkpoint checksum and actual cold restore | Persistence survived; a mock store or successful write alone is insufficient |
 
 Use a matched workload and comparable cold/warm conditions. A lighter silent prototype is not a valid final-product percentage-reduction baseline. A bounded sawtooth PSS curve is not a flat plateau; a seven-minute test does not establish hour-long stability. Missing/failed samples remain missing, not zero. The optional [performance record](../assets/templates/performance-evidence.json) keeps these distinctions explicit.
+
+## Package storage budget and packaging hygiene
+
+Keep each released `.aix` archive at **most 2 MiB (`2,097,152` bytes)** (required limit), aiming for **at most 1 MiB (`1,048,576` bytes)** where feasible (recommended target). Measure the **complete rebuilt `.aix` file** including ZIP headers, `VERSION`, and `META-INF/aix/manifest.json` — not the sum of extracted source files and not a projection.
+
+Keep distribution size and runtime RAM separate: re-encoding full-resolution panoramas to JPEG or sprites to PNG-8 cuts `.aix` storage and download bytes without lowering decoded RGBA memory (`width × height × 4`) unless dimensions also change.
+
+Follow this priority order (aligned with the official `aiui-optimize` workflow):
+
+1. **Remove dead/duplicate files and add a scoped `.aixignore`**: delete unreferenced legacy modules and duplicate raw/Base64 assets inside the upload root while preserving entrypoints, `AGENTS.md` where required, and font/asset license notices. Because `aix-cli` only hard-skips `.aix/` during directory traversal and otherwise sweeps `.DS_Store`, `Thumbs.db`, `*.bak`, `*.tmp`, `*.log`, and stray folders into the archive, always maintain a scoped `.aixignore` at the agent source root.
+2. **Re-encode oversized assets and subset fonts in native formats without degrading visuals**: convert opaque backdrops to progressive JPEG, convert transparent sprites to exact-alpha PNG-8 + `tRNS` (zeroing hidden RGB under `A=0`), crush small UI icons losslessly, and subset `.otf` fonts via `pyftsubset` (see [Art and typography](art-and-typography.md) and `scripts/optimize_assets.py` / `scripts/subset_font.py`). Do not resize textures or cut frames unless the user explicitly authorizes that tradeoff.
+3. **Rebuild through the official AIX pipeline**: pin the intended `@yodaos-pkg/aix-cli` version, run `aix check`, and pack with `aix pack -O --opt-level 3` so manifest SHA-256 digests and archive integrity remain valid. Never present a hand-edited ZIP as a verified `.aix`.
+4. **Verify desktop fidelity and actual target-hardware decode**: validate PSNR/SSIM, zero alpha diff pixels on exact-alpha sprites, rendered glyph coverage, and automated tests locally; then verify cold/warm asset decode, zero Ink/JS errors, frame rate, and audio continuity on target hardware.
 
 ## Bound decoded image ownership
 
@@ -133,6 +146,7 @@ The full source application was tested for 420.444 seconds: six rounds of four s
 | Native progression | Consumed audio duration / monotonic wall duration ≈ 0.999975 |
 | Queue/edit tradeoff | Target about 600ms; raw-clock queue max 770ms, edit-latency diagnostic about 755ms |
 | Fidelity and handover | 1,418 pad frames/hits and 120 scene frames compared; clean reopen restored saved state and a separate 35s playback added zero sink underruns |
+| Native-format `< 2 MiB` pack | Follow-up packaging cut the same 4-scene `.aix` from ~6.56 MiB to ~1.67 MiB with zero resizing (progressive `SOF2` JPEG backdrops, exact-alpha PNG-8/`tRNS` sprites, `pyftsubset` `.otf` font, dead-file cleanup + `.aixignore`); verified on Ink `0.21.0` hardware with 0 decode errors, same 41-image pool (58.57 MiB tracked RGBA), 29.2–30.1 FPS observed, and 0 AudioFlinger underruns |
 
 Temporary Bluetooth isolation was part of the long run after phone disconnects repeatedly closed the host page; Bluetooth was restored and ordinary playback rechecked. This condition belongs with the results. An earlier 17.85% reduction from a different silent/failed-audio comparison is **not** a valid final-package improvement claim.
 

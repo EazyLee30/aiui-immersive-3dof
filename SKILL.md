@@ -15,9 +15,9 @@ Turn a spatial idea into an inspectable AIUI application, a truthful demonstrati
 | New project or runtime port | [Runtime contract](references/runtime-contract.md) |
 | Fixed-eye scene, projection, recenter, horizontal surface | [Spatial design](references/spatial-design.md) |
 | IMU, temple gestures, menu, cleanup | [Input and lifecycle](references/input-lifecycle.md) |
-| Blender, atlases, pixel fonts, icons, mono/color appearance | [Art and typography](references/art-and-typography.md) |
+| Blender, atlases, native compression, pixel fonts, icons, mono/color appearance | [Art and typography](references/art-and-typography.md) |
 | Actual recording or offline video with synchronized sound | [Audio and video](references/audio-and-video.md) |
-| Memory growth, scene/tempo stalls, audio dropouts, USB stress tests | [Native performance](references/native-performance.md) |
+| Package `< 2 MiB` budget, memory growth, scene/tempo stalls, audio dropouts, USB stress tests | [Native performance](references/native-performance.md) |
 | ADB, package checks, performance, acceptance | [Device verification](references/device-verification.md) |
 | Studio creation, icon/material uploads, review, release | [AIUI release](references/aiui-release.md) |
 | Interpret a failure or distinguish evidence levels | [Field notes](references/field-notes.md) |
@@ -36,7 +36,7 @@ The bundled [starter](assets/starter) is a small **480×352 monochrome reference
 python3 scripts/init_project.py /absolute/new-project --name "My Spatial Scene"
 ```
 
-The initializer copies code and the OFL font; it does not install dependencies, access hardware, create a cloud agent, or publish anything. Update viewport, projection and host mappings together when the target changes.
+The initializer copies code, `.aixignore` and the OFL font; it does not install dependencies, access hardware, create a cloud agent, or publish anything. Update viewport, projection and host mappings together when the target changes.
 
 ## Preserve these spatial invariants
 
@@ -58,7 +58,7 @@ Read the actual host trace. One tested Glasses 2 host delivered a physical long 
 
 Keep Blender sources, exported runtime assets and presentation media separate. Preserve the bake eye, projection/FOV, crop UVs, alpha, frame timing and color transform as data. Give decoded assets explicit ownership and a measured cache budget; dispose superseded/late results when they have no shared owner. Profile the actual device before adding per-frame clipping, transformations or allocations.
 
-Register and package a licensed pixel font. Verify Simplified and Traditional Chinese glyph coverage, actual 12 px rendering, punctuation and truncation. Do not assume CSS registration changes Canvas text, or that a bitmap-looking font remains sharp at arbitrary scales.
+Register and package a licensed pixel font (keeping the OFL notice; subset from the full `.otf` when package size matters). Verify Simplified and Traditional Chinese glyph coverage, actual 12 px rendering, punctuation and truncation. Do not assume CSS registration changes Canvas text, or that a bitmap-looking font remains sharp at arbitrary scales.
 
 Use actual audio time for music-driven animation. In an offline demo, execute one deterministic action timeline for both audio and visuals, including pauses, edits, randomness, tempo, volume and any dwell threshold. In a device recording, prove whether audio was captured; do not assume an MP4 contains it.
 
@@ -66,7 +66,9 @@ For store icons, inspect transparency on light and dark backgrounds. Remove unin
 
 ## Optimize without losing the experience
 
-For performance work, read [Native performance](references/native-performance.md). Preserve scene coverage, art, sound and interaction unless the user authorizes a tradeoff. Separate compressed package bytes, estimated decoded RGBA, native allocations and whole-host PSS. A counter decrement or missing `close()` is not proof of native reclamation.
+For performance and package-size work, read [Native performance](references/native-performance.md) and [Art and typography](references/art-and-typography.md). Preserve scene coverage, art, sound and interaction unless the user authorizes a tradeoff. Separate compressed package bytes, estimated decoded RGBA, native allocations and whole-host PSS. A counter decrement or missing `close()` is not proof of native reclamation.
+
+Keep each complete rebuilt `.aix` archive at most **2 MiB (2,097,152 bytes)** (recommended target **≤ 1 MiB**). Clean dead/duplicate files first and keep a scoped `.aixignore` (preserving `AGENTS.md` and font OFL notices), since `aix-cli` only hard-skips `.aix/`. Compress without resizing using 100% native hardware-verified formats: opaque progressive JPEG (`SOF2`, flattening near-opaque alpha noise), indexed PNG-8 + `tRNS` with zeroed `A=0` RGB (exact-alpha monochrome quantization for tinted layers), lossless `A=0`-cleaned PNG icons, and `pyftsubset` `.otf` font subsetting. Rebuild via `aix check` and `aix pack -O --opt-level 3` and verify actual `.aix` bytes and target-hardware decode rather than relying on estimates or unverified formats (WebP/AVIF/WOFF2).
 
 Prefer bounded ownership over repeated reconstruction: a measured finite image pool, reusable world geometry and scratch buffers, and an audio lifetime independent of scene/tempo edits. When the target needs worker-generated PCM, keep one native player in its supported host context, bound work/messages/buffers, and wait for actual prefill before playback or heavy scene work. Tune buffering with its control latency visible; do not treat the reference project's 600ms setting as a universal default.
 
@@ -82,10 +84,14 @@ Useful portable helpers:
 node --test tests/*.test.mjs
 node scripts/check_package.mjs
 python3 scripts/asset_manifest.py /absolute/agent-source --output /absolute/evidence/assets.json
+python3 scripts/optimize_assets.py opaque-jpeg --input /absolute/backdrop.png --output /absolute/backdrop.jpg --quality 87 --min-psnr 45
+python3 scripts/optimize_assets.py alpha-png8 --input /absolute/sprites --output /absolute/out-sprites --monochrome-green --require-exact-alpha --min-psnr 40
+python3 scripts/optimize_assets.py lossless-png --input /absolute/icons --output /absolute/out-icons
+python3 scripts/subset_font.py --font /absolute/full.otf --output /absolute/subset.otf --source-dir /absolute/agent-source --write-charset /absolute/charset.txt
 node scripts/inspect_media.mjs /absolute/demo.mp4 --require-audio
 ```
 
-`tests/*.test.mjs` and `scripts/check_package.mjs` validate this skill repository and its starter, not the user's AIX. Run the target project's checks and official `aix check`/archive inspection separately; the asset-manifest helper accepts that project's source directory.
+`tests/*.test.mjs` and `scripts/check_package.mjs` validate this skill repository and its starter, not the user's AIX. Run the target project's checks and official `aix check`/archive inspection separately; `asset_manifest.py`, `optimize_assets.py` (optional `Pillow`/`pyoxipng`/`cjpeg`), and `subset_font.py` (optional `fonttools`) accept a target project's source and asset paths directly.
 
 Use [evidence](assets/templates/evidence.json), [bake metadata](assets/templates/bake-contract.json) and [release record](assets/templates/release-record.json) when those artifacts help the task. Replace example fields with observations, not assumptions. Do not require a full ceremony for a small icon or copy edit.
 

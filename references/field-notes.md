@@ -23,6 +23,11 @@ The source project was a fixed-eye AIUI music toy built and tested in November 2
 | Black pixels were baked outside a rounded store icon | Preserve alpha and inspect against the uploader's actual background |
 | Saving icon metadata repacked cloud version from 1.0.1 to 1.0.2 | Track cloud/source/store versions separately and preserve prior archives |
 | Historical README contradicted newer measured behavior | Date observations and identify superseded decisions |
+| Progressive JPEG (`SOF2`) backdrops, indexed PNG-8 + `tRNS` monochrome-green sprites, and `pyftsubset` `.otf` pixel fonts decoded with zero errors on Ink `0.21.0` monochrome Glasses 2 hardware (cutting a ~6.56 MiB 4-scene `.aix` to ~1.67 MiB with zero resizing) | Meet the `<= 2 MiB` `.aix` budget with 100% native formats (JPEG + PNG-8 + subsetted `.otf`) instead of unverified codecs like WebP, AVIF, or WOFF2 |
+| `aix-cli` only hard-skips `.aix/` when walking a source directory, sweeping `.DS_Store`, backups, and logs into `.aix` | Always include a scoped `.aixignore` at the agent source root and audit actual `.aix` archive entries |
+| Baked opaque panoramas carried spurious `A=254` pixels from float interpolation, keeping them as 32-bit RGBA PNG | Flatten near-opaque alpha noise to RGB before opaque JPEG encoding and verify PSNR against the source |
+| Exported transparent sprite frames retained nonzero RGB values under `A=0` pixels, inflating PNG streams | Zero RGB under `A=0` before palette quantization or lossless `oxipng` compression |
+| An icon build step emitted both a Base64 JS module and standalone raw `.png` files inside the source root | Keep only one runtime icon representation inside the upload root so `.aix` does not duplicate bytes |
 
 ## What this release actually verifies
 

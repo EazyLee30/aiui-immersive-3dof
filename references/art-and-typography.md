@@ -39,3 +39,30 @@ Use typography as hierarchy, not decoration everywhere: a clear title, compact s
 Map icons to actual functions or instruments, not to historic letter labels. Test at the final 16–24 px footprint. Preserve padding, keep the first interactive tile clear, and avoid perspective shrinking the label into noise.
 
 For existing icon families, reuse/edit their native source. When raster generation or editing is appropriate, use imagegen with exact invariants and save source, output and prompt in the project. For a rounded app icon, exterior corners should be alpha or a deliberately full-bleed design; black corner wedges inside a square PNG will survive a different platform mask. Inspect against light and dark backgrounds and check corner alpha. Never flatten transparency during conversion. Do not put a store icon's decorative border around the in-glasses viewport by default.
+
+## Native-format asset compression (< 2 MiB `.aix` without resizing)
+
+When a multi-scene package exceeds the 2 MiB `.aix` limit, compress assets in **100% native hardware-verified formats** before considering downscaling or dropping frames. Keep lossless originals outside the agent upload root so re-encoding stays reproducible.
+
+- **Opaque backdrops and panoramas → native JPEG (`.jpg`)**: baked cubemaps or panoramas often carry accidental near-opaque alpha noise (such as `A=254` from float truncation) that forces 32-bit RGBA PNG storage. Flatten opaque layers to RGB and encode with progressive JPEG (`SOF2`, e.g., quality ~87 with 4:2:0 subsampling and Huffman optimization via `cjpeg` or Pillow; progressive `SOF2` is verified on Ink `0.21.0` hardware). Update scene manifests to point to `.jpg` and check green/RGB PSNR against the source (target `>= 45 dB`).
+- **Transparent sprites and reaction frames → indexed PNG-8 + `tRNS` (`.png`)**: exported alpha renders frequently retain nonzero RGB bytes under fully transparent (`A=0`) pixels, inflating PNG streams. Zero RGB wherever `A=0` first. For monochrome-tinted layers (where RGB derives from a single luminance channel), quantizing 1D luminance separately per exact alpha level into a 256-entry PNG-8 palette + `tRNS` preserves **0 differing alpha pixels (`∞ dB` alpha)** and high visible luminance fidelity (`>= 42 dB` G-PSNR). For general RGBA sprites, clean `A=0` RGB before palette quantization. Finish with lossless `oxipng` (plus optional `zopfli` on the winning filter).
+- **Small UI and instrument icons → lossless `A=0` cleanup + `oxipng`**: zero hidden RGB under `A=0` and run lossless `oxipng` so visible RGBA and alpha remain bit-exact. Keep only one runtime icon representation inside the packaged source root (do not package both raw `.png` files and an identical Base64 JS module).
+- **Pixel fonts → `.otf`/`.ttf` subsetting via `fonttools` / `pyftsubset`**: keep the `.otf`/`.ttf` format and its OFL license notice. Always subset from the full unsubsetted source font using a reproducible scan of project source strings plus printable ASCII, common CJK punctuation/symbols, and a recorded charset file (see `scripts/subset_font.py`). Verify zero glyphs present in the source font were dropped (`droppedCodepoints == 0`), and inspect actual rendered HUD/menu strings for missing glyphs.
+
+### Format compatibility cautions
+
+- **AVIF**: unsupported in Ink WASM; do not package.
+- **WebP**: although decoder crates may appear in browser preview builds, WebP is unverified across native Glasses firmware and is skipped by `aix pack -O` (which optimizes JSON, PNG, and JPEG only). Do not ship WebP unless verified directly on the target device.
+- **WOFF2**: newer native Ink releases may support WOFF2, but older Ink WASM preview builds lack a WOFF2/Brotli font decoder. Keep `.otf`/`.ttf` unless both target firmware and local preview verify WOFF2.
+- Default to **JPEG (opaque) + PNG-8/`tRNS` (alpha) + `.otf` (subsetted)** unless target hardware explicitly verifies alternatives.
+
+### Portable optimization commands
+
+```sh
+python3 scripts/optimize_assets.py opaque-jpeg --input /absolute/backdrops --output /absolute/out-backdrops --quality 87 --min-psnr 45
+python3 scripts/optimize_assets.py alpha-png8 --input /absolute/sprites --output /absolute/out-sprites --monochrome-green --require-exact-alpha --min-psnr 40
+python3 scripts/optimize_assets.py lossless-png --input /absolute/icons --output /absolute/out-icons
+python3 scripts/subset_font.py --font /absolute/full.otf --output /absolute/subset.otf --source-dir /absolute/agent-source --write-charset /absolute/charset.txt
+```
+
+`opaque-jpeg` defaults to progressive `SOF2` (`--baseline` switches to `SOF0`, `--max-alpha-deviation 2` flattens `A >= 253` noise); `alpha-png8` supports `--monochrome-green` (default) or `--general-rgba` plus optional `--zopfli` when `oxipng`/`pyoxipng` is installed; all modes support `--in-place` and `--report <json>`. `subset_font.py` refuses to overwrite `--font` without `--in-place` and supports `--extra-chars`, `--charset-file`, and `--report <json>`.
