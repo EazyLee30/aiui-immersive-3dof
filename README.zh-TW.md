@@ -2,10 +2,10 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <strong>繁體中文</strong></p>
 <p align="center">
-  <img src="docs/assets/badges/version.svg" alt="Skill 版本 1.1.0">
-  <img src="docs/assets/badges/platform.svg" alt="平台：Rokid AIUI">
-  <img src="docs/assets/badges/locales.svg" alt="英文、簡體中文、繁體中文">
-  <img src="docs/assets/badges/license.svg" alt="MIT 開源授權">
+  <img src="https://img.shields.io/badge/skill-1.1.0-brightgreen" alt="Skill 版本 1.1.0">
+  <img src="https://img.shields.io/badge/platform-Rokid%20AIUI-blue" alt="平台：Rokid AIUI">
+  <img src="https://img.shields.io/badge/docs-EN%20%2F%20ZH--CN%20%2F%20ZH--TW-informational" alt="英文、簡體中文、繁體中文">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT 開源授權">
 </p>
 
 # AIUI 沉浸式 3DoF

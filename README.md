@@ -2,10 +2,10 @@
 
 <p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a></p>
 <p align="center">
-  <img src="docs/assets/badges/version.svg" alt="Skill version 1.1.0">
-  <img src="docs/assets/badges/platform.svg" alt="Platform: Rokid AIUI">
-  <img src="docs/assets/badges/locales.svg" alt="English, Simplified Chinese, Traditional Chinese">
-  <img src="docs/assets/badges/license.svg" alt="MIT License">
+  <img src="https://img.shields.io/badge/skill-1.1.0-brightgreen" alt="Skill version 1.1.0">
+  <img src="https://img.shields.io/badge/platform-Rokid%20AIUI-blue" alt="Platform: Rokid AIUI">
+  <img src="https://img.shields.io/badge/docs-EN%20%2F%20ZH--CN%20%2F%20ZH--TW-informational" alt="English, Simplified Chinese, Traditional Chinese">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License">
 </p>
 
 # AIUI Immersive 3DoF
